@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic Pro | نظام إدارة العيادة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Language toggle on auth screen -->
+<div class="lang-toggle" id="authLangToggle">
+  <button data-lang="ar" class="active" onclick="setLang('ar')">عربي</button>
+  <button data-lang="en" onclick="setLang('en')">EN</button>
+</div>
+
+<!-- ===================== AUTH ===================== -->
+<div class="auth-wrap" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-ic"><i class="fa-solid fa-heart-pulse"></i></div>
+    </div>
+    <h1 data-i18n="appName">كلينك برو</h1>
+    <p class="sub" data-i18n="authSubtitle">نظام إدارة العيادات المتكامل</p>
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tabLogin" onclick="switchRoleTab('login')">
+        <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="login">تسجيل الدخول</span>
+      </button>
+      <button class="role-tab" id="tabRegister" onclick="switchRoleTab('register')">
+        <i class="fa-solid fa-user-plus"></i> <span data-i18n="register">حساب جديد</span>
+      </button>
+    </div>
+
+    <div id="loginForm">
+      <div class="field">
+        <label data-i18n="email">البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" placeholder="user@clinic.com">
+      </div>
+      <div class="field">
+        <label data-i18n="password">كلمة المرور</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="doLogin()">
+        <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="loginBtn">دخول</span>
+      </button>
+    </div>
+
+    <div id="registerForm" style="display:none">
+      <div class="field">
+        <label data-i18n="fullName">الاسم الكامل</label>
+        <input type="text" id="regName">
+      </div>
+      <div class="field">
+        <label data-i18n="email">البريد الإلكتروني</label>
+        <input type="email" id="regEmail">
+      </div>
+      <div class="field">
+        <label data-i18n="password">كلمة المرور</label>
+        <input type="password" id="regPass">
+      </div>
+      <div class="field">
+        <label data-i18n="phone">رقم الهاتف</label>
+        <input type="tel" id="regPhone">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="doRegister()">
+        <i class="fa-solid fa-user-plus"></i> <span data-i18n="createAccount">إنشاء الحساب</span>
+      </button>
+    </div>
+
+    <div class="auth-foot">
+      <span data-i18n="demoAccounts">حسابات تجريبية: </span>
+      <a onclick="fillDemo('admin')">Admin</a> /
+      <a onclick="fillDemo('user')">User</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div class="app" id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-ic"><i class="fa-solid fa-heart-pulse"></i></div>
+      <div>
+        <h3>Clinic Pro</h3>
+        <small data-i18n="clinicName">عيادة السلام الطبية</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar" id="sideAvatar">U</div>
+        <div class="uinfo">
+          <strong id="sideName">User</strong>
+          <span id="sideRole">Patient</span>
+        </div>
+        <button class="logout" onclick="logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <button class="burger" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+      <h2 id="pageTitle">Dashboard</h2>
+      <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="globalSearch" placeholder="..." data-i18n-ph="searchPh"></div>
+      <button class="lang-btn" onclick="toggleLang()"><i class="fa-solid fa-globe"></i> <span id="langLabel">EN</span></button>
+      <button class="notif" onclick="goto('appointments')"><i class="fa-regular fa-bell"></i><span class="dot" id="notifDot" style="display:none"></span></button>
+    </header>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="msg" id="msg"><i class="fa-solid fa-circle-check"></i><span id="msgText"></span></div>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/helpers.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/pages-admin.js"></script>
+<script src="js/pages-user.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
